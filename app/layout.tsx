@@ -27,15 +27,38 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const systemThemeScript = `(() => {
+    const storageKey = 'sora.theme';
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const applyTheme = (isDark) => {
+    const getSystemTheme = () => (mediaQuery.matches ? 'dark' : 'light');
+    const applyTheme = (theme) => {
+      const isDark = theme === 'dark';
       const root = document.documentElement;
       root.classList.toggle('dark', isDark);
       root.style.colorScheme = isDark ? 'dark' : 'light';
     };
-    applyTheme(mediaQuery.matches);
-    const listener = (event) => applyTheme(event.matches);
+    const getStoredTheme = () => window.localStorage.getItem(storageKey);
+    const getPreferredTheme = () => {
+      const stored = getStoredTheme();
+      if (stored === 'light' || stored === 'dark') return stored;
+      return getSystemTheme();
+    };
+    applyTheme(getPreferredTheme());
+    const listener = (event) => {
+      if (getStoredTheme()) return;
+      applyTheme(event.matches ? 'dark' : 'light');
+    };
     mediaQuery.addEventListener ? mediaQuery.addEventListener('change', listener) : mediaQuery.addListener(listener);
+    window.__setSoraTheme = (theme) => {
+      if (theme === 'system') {
+        window.localStorage.removeItem(storageKey);
+        applyTheme(getSystemTheme());
+        return;
+      }
+      if (theme === 'light' || theme === 'dark') {
+        window.localStorage.setItem(storageKey, theme);
+        applyTheme(theme);
+      }
+    };
   })();`;
 
   return (

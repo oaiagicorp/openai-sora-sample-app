@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ChangeEvent } from "react";
-import { Loader2, Menu } from "lucide-react";
+import { Loader2, Menu, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import VideoForm, {
   type BatchProgressState,
@@ -17,6 +17,7 @@ import usePreview from "@/hooks/usePreview";
 import useThumbnails from "@/hooks/useThumbnails";
 import useVideoForm from "@/hooks/useVideoForm";
 import useVideoPolling from "@/hooks/useVideoPolling";
+import useTheme from "@/hooks/useTheme";
 import {
   IMAGE_INPUT_ALERT,
   MODEL_OPTIONS,
@@ -91,6 +92,7 @@ export default function App() {
   const [refreshingVideos, setRefreshingVideos] = useState<
     Record<string, boolean>
   >({});
+  const { resolvedTheme, toggleTheme } = useTheme();
 
   const closeMobileSidebar = useCallback(() => {
     setMobileSidebarOpen(false);
@@ -707,16 +709,36 @@ export default function App() {
                   + image inputs.
                 </p>
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                onClick={openMobileSidebar}
-                className="mt-1 h-10 w-10 rounded-full border-border text-muted-foreground hover:bg-accent hover:text-foreground lg:hidden"
-                aria-label="Open generations sidebar"
-              >
-                <Menu className="h-5 w-5" />
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={toggleTheme}
+                  className="mt-1 h-10 w-10 rounded-full border-border text-muted-foreground hover:bg-accent hover:text-foreground"
+                  aria-label={
+                    resolvedTheme === "dark"
+                      ? "Switch to light mode"
+                      : "Switch to dark mode"
+                  }
+                >
+                  {resolvedTheme === "dark" ? (
+                    <Sun className="h-5 w-5" />
+                  ) : (
+                    <Moon className="h-5 w-5" />
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={openMobileSidebar}
+                  className="mt-1 h-10 w-10 rounded-full border-border text-muted-foreground hover:bg-accent hover:text-foreground lg:hidden"
+                  aria-label="Open generations sidebar"
+                >
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </div>
             </header>
             <VideoForm
               prompt={prompt}
